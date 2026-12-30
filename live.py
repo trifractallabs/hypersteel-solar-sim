@@ -5,47 +5,83 @@ Live view of the Hypersteel solar system in a browser.
 Starts REBOUND's built-in visualization server, then integrates.
 Open http://localhost:1234 in a browser while this is running.
 
+Keyboard controls in the browser (press h for the full list):
+    Space   pause / resume integration
+    w       toggle orbit lines
+    s       toggle spheres vs points
+    r       reset camera
+    h       help overlay
+    q       quit the integration
+
 Usage:
     python live.py                  # runs until you Ctrl-C
     python live.py 1000             # integrates 1000 years then stops
+    python live.py --slow           # slower playback (usleep)
 """
 
 import sys
-import time
 import rebound
 import numpy as np
 
-# Re-use the same system builder from the main script
 from hypersteel_sim import build_sim, DT, INTEGRATOR
 
-def main(years=None):
+# Visual radii (AU) so bodies are easier to distinguish in the web view.
+# These are display-only; they do not affect gravity.
+RADII = {
+    "Sun":      0.05,
+    "Venus":    0.008,
+    "Earth":    0.009,
+    "Jupiter":  0.04,
+    "Saturn":   0.035,
+    "enyo":     0.012,
+    "Mars":     0.006,
+    "Neptune":  0.03,
+}
+
+def main(years=None, slow=False):
     sim = build_sim()
-    # Make sure the server can see the particles cleanly
     sim.move_to_com()
+
+    # Size the particles for the viewer
+    for name, r in RADII.items():
+        try:
+            sim.particles[name].r = r
+        except Exception:
+            pass
+
+    # Slow the wall-clock rate so you can watch individual orbits
+    if slow:
+        sim.usleep = 20000   # ~50 steps/sec
+        print("Slow mode: usleep=20000")
 
     port = 1234
     sim.start_server(port=port)
-    print(f"Live view: http://localhost:{port}")
-    print("  (open that in a browser while this process is running)")
-    print(f"Integrator: {INTEGRATOR}, dt={DT} yr, N={sim.N}")
+    print(f"\nLive view: http://localhost:{port}")
+    print("  Open that in a browser while this process is running.\n")
+    print("Browser keys:")
+    print("  Space  pause/resume")
+    print("  w      toggle orbits")
+    print("  s      spheres/points")
+    print("  r      reset camera")
+    print("  h      full help")
+    print("  q      quit")
+    print(f"\nIntegrator: {INTEGRATOR}, dt={DT} yr, N={sim.N}")
     if years is None:
-        print("Integrating forever. Ctrl-C to stop.")
+        print("Integrating forever. Ctrl-C here (or q in the browser) to stop.")
     else:
         print(f"Integrating {years:.0f} years...")
     print("-" * 50)
 
     try:
         if years is None:
-            # Run forever, printing status occasionally
             t_next = 100.0
             while True:
-                sim.integrate(sim.t + 100.0, exact_finish_time=0)
+                sim.integrate(sim.t + 50.0, exact_finish_time=0)
                 if sim.t >= t_next:
                     print(f"  t = {sim.t:8.0f} yr")
                     t_next += 100.0
         else:
-            # Finite run with progress
-            steps = max(1, int(years / 100))
+            steps = max(1, int(years / 50))
             for i in range(steps):
                 target = (i + 1) * (years / steps)
                 sim.integrate(target, exact_finish_time=0)
@@ -58,5 +94,8 @@ def main(years=None):
 
 
 if __name__ == "__main__":
-    yrs = float(sys.argv[1]) if len(sys.argv) > 1 else None
-    main(years=yrs)
+    args = sys.argv[1:]
+    slow = "--slow" in args
+    args = [a for a in args if a != "--slow"]
+    yrs = float(args[0]) if args else None
+    main(years=yrs, slow=slow)

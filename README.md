@@ -24,11 +24,32 @@ Output lands in `output/elements.npz` (time series of a, e, i, Ω, ω, f for the
 ## Live view (recommended)
 
 ```bash
-python live.py          # runs until Ctrl-C
-python live.py 5000     # or a finite number of years
+python live.py              # runs until Ctrl-C
+python live.py --slow       # slower wall-clock so you can watch orbits
+python live.py 5000         # or a finite number of years
 ```
 
-Then open **http://localhost:1234** in a browser. You get REBOUND’s interactive 3D view while the integration runs. Much clearer than a long-trail GIF.
+Then open **http://localhost:1234** in a browser.
+
+**Browser keys** (press `h` for the full list):
+- `Space` — pause / resume
+- `w` — toggle orbit lines
+- `s` — spheres vs points
+- `r` — reset camera
+- `q` — quit
+
+Particle sizes are set so the gas giants are larger; the web viewer uses its own coloring.
+
+## Try different Enyo–Mars orbits
+
+```bash
+python sweep_enyo_mars.py           # default grid, 1000 yr each
+python sweep_enyo_mars.py 2000      # longer per case
+python sweep_enyo_mars.py 500 0.005 0.05   # years, a_min, a_max
+```
+
+It varies the mutual separation and eccentricity and prints whether Mars stays bound and how much Enyo’s orbit drifts. Hill radius of Enyo at ~19 AU is ~0.27 AU, so separations much larger than ~0.05–0.1 AU start to feel the Sun and the other giants.
+
 
 ## Make a GIF (optional)
 
