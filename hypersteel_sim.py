@@ -78,9 +78,9 @@ INNER_BELT = [
     (0.45, 1e-10, 0.08, "InnerBelt_C"),
 ]
 
-# Optional main-belt markers (Ceres doubled flavor)
+# Optional main-belt markers (Ceres doubled for flavor)
 MAIN_BELT = [
-    (2.77, 4.7e-10, 0.08, "Ceres"),   # ~Ceres mass
+    (2.77, 9.4e-10, 0.08, "Ceres"),   # ~2× Ceres mass
     (2.36, 1.3e-10, 0.09, "Vesta"),
 ]
 

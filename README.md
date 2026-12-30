@@ -58,6 +58,25 @@ Current defaults in `hypersteel_sim.py`:
 
 This is ~0.08 of the pair’s Hill radius at 19 AU (~0.19 AU). Close enough that weather on Enyo is jumpy and Mars feels tidal heat; far enough that the pair stays bound for tens of thousands of years under Jupiter/Saturn/Neptune. Use `sweep_enyo_mars.py` if you want to probe the edges.
 
+## Billion-year stability proxy
+
+Roche (fluid, iron-heavy Enyo) is ~0.0001 AU. Hill radius of the pair is ~0.19 AU.  
+Anything from ~0.005–0.03 AU with low eccentricity sits in the safe band.
+
+Earth feels a fractional tug of order 10⁻⁸ from Enyo at conjunction — negligible for orbits, only a tiny secular wobble.
+
+```bash
+python long_stability.py                 # 50 000 yr, current defaults
+python long_stability.py 10000           # shorter check
+python long_stability.py 50000 0.02 0.05 # custom a, e
+```
+
+Reports max |Δa|/a and max e.  
+**Rule:** max |Δa|/a < 1% and max e < 0.1 over 50 kyr → treat as stable on Gyr scales for the game.
+
+Ceres is set to 2× real mass (flavor only; still dynamically irrelevant).
+
+
 
 
 ## Make a GIF (optional)
@@ -74,7 +93,7 @@ This produces `output/hypersteel.gif`. The default trail is short; if outer plan
 
 - Units: AU, solar masses, years (`G = 4π²`).
 - Default integrator: WHFast with 11th-order symplectic correctors, dt = 0.005 yr.
-- enyo–Mars separation is set to 0.01 AU (well inside enyo’s Hill sphere at ~19 AU).
+- enyo–Mars separation is set to 0.015 AU (well inside enyo’s Hill sphere at ~19 AU).
 - Inner-belt and main-belt bodies are low-mass markers so they do not dominate the dynamics; increase their masses or number if you want a heavier belt.
 - For systems that develop close encounters you may want to switch `INTEGRATOR = "mercurius"` in the script.
 
