@@ -21,18 +21,24 @@ python hypersteel_sim.py 1000     # shorter run
 
 Output lands in `output/elements.npz` (time series of a, e, i, Ω, ω, f for the tracked bodies).
 
-## Make a GIF
+## Live view (recommended)
 
-After the simulation finishes:
+```bash
+python live.py          # runs until Ctrl-C
+python live.py 5000     # or a finite number of years
+```
+
+Then open **http://localhost:1234** in a browser. You get REBOUND’s interactive 3D view while the integration runs. Much clearer than a long-trail GIF.
+
+## Make a GIF (optional)
+
+After a finite run finishes:
 
 ```bash
 python make_gif.py
-# or
-python make_gif.py output/elements.npz output/hypersteel.gif
 ```
 
-This produces `output/hypersteel.gif` — a top-down view of the orbits with short trails. Mars is offset by enyo’s position so the binary pair is visible. Adjust `xlim`/`ylim` or `trail` length inside `make_gif.py` if you want a tighter zoom on the inner system or the enyo–Mars pair.
-
+This produces `output/hypersteel.gif`. The default trail is short; if outer planets turn into a spirograph, lower the `trail` argument inside `make_gif.py` or raise `OUTPUT_EVERY` in the main script so frames are farther apart.
 
 ## Notes
 
