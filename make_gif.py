@@ -20,7 +20,7 @@ BODIES = [
     ("Earth",   "dodgerblue", 0.5),
     ("Jupiter", "tan",     1.2),
     ("Saturn",  "gold",    1.0),
-    ("Athena",  "crimson", 0.6),
+    ("enyo",  "crimson", 0.6),
     ("Mars",    "orangered", 0.35),
     ("Neptune", "mediumblue", 0.9),
     # belt markers (smaller)
@@ -30,7 +30,7 @@ BODIES = [
 
 def elements_to_xy(a, e, omega, f):
     """Simple 2D projection from Keplerian elements (ignore inclination for the GIF).
-    Returns x, y in AU relative to the primary (Sun for most, Athena for Mars).
+    Returns x, y in AU relative to the primary (Sun for most, enyo for Mars).
     """
     # True anomaly f, argument of periapsis omega
     r = a * (1 - e**2) / (1 + e * np.cos(f))
@@ -46,7 +46,7 @@ def load_and_prepare(npz_path):
     n_frames = len(times)
 
     # Pre-compute positions for every body at every frame
-    # Mars is relative to Athena; everything else relative to Sun
+    # Mars is relative to enyo; everything else relative to Sun
     pos = {}
     for name, _, _ in BODIES:
         if name not in data:
@@ -60,9 +60,9 @@ def load_and_prepare(npz_path):
                 ys.append(np.nan)
                 continue
             x, y = elements_to_xy(a, e, om, f)
-            # If this is Mars, offset by Athena's position
-            if name == "Mars" and "Athena" in data:
-                aA, eA, _, _, omA, fA = data["Athena"][i]
+            # If this is Mars, offset by enyo's position
+            if name == "Mars" and "enyo" in data:
+                aA, eA, _, _, omA, fA = data["enyo"][i]
                 if not np.isnan(aA):
                     xA, yA = elements_to_xy(aA, eA, omA, fA)
                     x += xA

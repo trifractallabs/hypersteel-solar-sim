@@ -6,9 +6,9 @@ Canon summary (from design notes):
 - No Mercury. Dense inner asteroid belt occupies the Mercury slot
   (torn planetoid / empty disk slot; noticed only after decent telescopes).
 - Venus, Earth roughly standard.
-- Mars is a close companion to Athena (binary; daily weather jumpy;
+- Mars is a close companion to enyo (binary; daily weather jumpy;
   no Phobos/Deimos, junk at Lagranges; Ceres doubled for flavor).
-- Athena: captured/stripped ice-giant core in the real-world Uranus slot.
+- enyo: captured/stripped ice-giant core in the real-world Uranus slot.
   ~0.9 Earth mass (compact iron-heavy preferred), strong field.
   Never called Uranus in-universe.
 - Jupiter, Saturn, Neptune roughly standard.
@@ -41,7 +41,7 @@ M_EARTH = 3.003e-6
 M_MARS = 3.227e-7        # ~0.107 M_Earth
 M_JUPITER = 9.545e-4
 M_SATURN = 2.858e-4
-M_ATHENA = 0.9 * M_EARTH # ~0.9 M_Earth compact iron-heavy core
+M_enyo = 0.9 * M_EARTH # ~0.9 M_Earth compact iron-heavy core
 M_NEPTUNE = 5.149e-5
 
 # Semi-major axes (AU) — approximate modern values
@@ -49,7 +49,7 @@ A_VENUS = 0.7233
 A_EARTH = 1.0000
 A_JUPITER = 5.2028
 A_SATURN = 9.5370
-A_ATHENA = 19.191        # Uranus slot
+A_enyo = 19.191        # Uranus slot
 A_NEPTUNE = 30.069
 
 # Eccentricities (approximate)
@@ -57,15 +57,15 @@ E_VENUS = 0.0068
 E_EARTH = 0.0167
 E_JUPITER = 0.0489
 E_SATURN = 0.0565
-E_ATHENA = 0.0472
+E_enyo = 0.0472
 E_NEPTUNE = 0.0086
 
-# Athena–Mars binary separation (AU).
-# Hill radius of Athena at 19 AU is ~0.27 AU; 0.01 AU is a comfortable
+# enyo–Mars binary separation (AU).
+# Hill radius of enyo at 19 AU is ~0.27 AU; 0.01 AU is a comfortable
 # "close companion" that still produces noticeable tidal/weather effects
 # without requiring an extremely tiny timestep.
-A_MARS_AROUND_ATHENA = 0.01
-E_MARS_AROUND_ATHENA = 0.05
+A_MARS_AROUND_enyo = 0.01
+E_MARS_AROUND_enyo = 0.05
 
 # Representative inner-belt bodies (Mercury slot, ~0.3–0.5 AU).
 # Total mass << Mercury so they do not dominate; mainly for visual/stability
@@ -121,16 +121,16 @@ def build_sim():
     # Saturn
     sim.add(m=M_SATURN, a=A_SATURN, e=E_SATURN, name="Saturn")
 
-    # Athena (Uranus slot)
-    sim.add(m=M_ATHENA, a=A_ATHENA, e=E_ATHENA, name="Athena")
+    # enyo (Uranus slot)
+    sim.add(m=M_enyo, a=A_enyo, e=E_enyo, name="enyo")
 
-    # Mars as close companion of Athena
-    # primary= references the last-added body (Athena)
+    # Mars as close companion of enyo
+    # primary= references the last-added body (enyo)
     sim.add(
-        primary=sim.particles["Athena"],
+        primary=sim.particles["enyo"],
         m=M_MARS,
-        a=A_MARS_AROUND_ATHENA,
-        e=E_MARS_AROUND_ATHENA,
+        a=A_MARS_AROUND_enyo,
+        e=E_MARS_AROUND_enyo,
         name="Mars",
     )
 
@@ -149,7 +149,7 @@ def run(years=YEARS, out_dir="output"):
     sim = build_sim()
 
     # Named bodies we care about for stability metrics
-    names = ["Venus", "Earth", "Jupiter", "Saturn", "Athena", "Mars", "Neptune"]
+    names = ["Venus", "Earth", "Jupiter", "Saturn", "enyo", "Mars", "Neptune"]
     # Also track a couple of belt particles
     names += [b[3] for b in INNER_BELT[:1]] + [b[3] for b in MAIN_BELT[:1]]
 
@@ -168,7 +168,7 @@ def run(years=YEARS, out_dir="output"):
         for n in names:
             try:
                 p = sim.particles[n]
-                o = p.orbit(primary=sim.particles["Sun"] if n != "Mars" else sim.particles["Athena"])
+                o = p.orbit(primary=sim.particles["Sun"] if n != "Mars" else sim.particles["enyo"])
                 records[n].append((o.a, o.e, o.inc, o.Omega, o.omega, o.f))
             except Exception:
                 records[n].append((np.nan, np.nan, np.nan, np.nan, np.nan, np.nan))

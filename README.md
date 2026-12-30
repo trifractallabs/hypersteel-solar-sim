@@ -6,8 +6,8 @@ Long-term stability simulation of the Hypersteel solar system using [REBOUND](ht
 
 - **No Mercury.** A dense inner asteroid belt occupies the Mercury slot (torn planetoid or empty disk; the “what the fuck” discovery happened only after decent telescopes ~1950 in-universe).
 - Venus and Earth roughly as modern.
-- **Mars is a close companion of Athena** (binary pair; weather on Athena is jumpy because of it; no Phobos/Deimos, junk at the Lagranges).
-- **Athena** is a captured/stripped ice-giant core sitting in the real-world Uranus orbital slot. ~0.9 Earth mass, compact iron-heavy, strong field. In-universe never called Uranus.
+- **Mars is a close companion of enyo** (binary pair; weather on enyo is jumpy because of it; no Phobos/Deimos, junk at the Lagranges).
+- **enyo** is a captured/stripped ice-giant core sitting in the real-world Uranus orbital slot. ~0.9 Earth mass, compact iron-heavy, strong field. In-universe never called Uranus.
 - Jupiter, Saturn, Neptune roughly standard.
 - Main belt still present (Ceres “doubled for flavor”).
 
@@ -31,14 +31,14 @@ python make_gif.py
 python make_gif.py output/elements.npz output/hypersteel.gif
 ```
 
-This produces `output/hypersteel.gif` — a top-down view of the orbits with short trails. Mars is offset by Athena’s position so the binary pair is visible. Adjust `xlim`/`ylim` or `trail` length inside `make_gif.py` if you want a tighter zoom on the inner system or the Athena–Mars pair.
+This produces `output/hypersteel.gif` — a top-down view of the orbits with short trails. Mars is offset by enyo’s position so the binary pair is visible. Adjust `xlim`/`ylim` or `trail` length inside `make_gif.py` if you want a tighter zoom on the inner system or the enyo–Mars pair.
 
 
 ## Notes
 
 - Units: AU, solar masses, years (`G = 4π²`).
 - Default integrator: WHFast with 11th-order symplectic correctors, dt = 0.005 yr.
-- Athena–Mars separation is set to 0.01 AU (well inside Athena’s Hill sphere at ~19 AU).
+- enyo–Mars separation is set to 0.01 AU (well inside enyo’s Hill sphere at ~19 AU).
 - Inner-belt and main-belt bodies are low-mass markers so they do not dominate the dynamics; increase their masses or number if you want a heavier belt.
 - For systems that develop close encounters you may want to switch `INTEGRATOR = "mercurius"` in the script.
 
