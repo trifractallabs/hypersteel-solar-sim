@@ -60,12 +60,11 @@ E_SATURN = 0.0565
 E_enyo = 0.0472
 E_NEPTUNE = 0.0086
 
-# Enyo–Mars binary (game-stable close companion).
-# Hill radius of the pair at 19.2 AU is ~0.19 AU.
-# 0.015 AU ≈ 0.08 Hill — tight enough for jumpy weather / tidal heat,
-# loose enough that the pair stays bound for >>20 kyr under the giants.
-# Mutual period ≈ 1.1 years.
-A_MARS_AROUND_enyo = 0.015
+# Enyo–Mars binary.
+# 0.04 AU keeps both unlocked on Gyr scales (Mars ~80 Gyr, Enyo ~500 Gyr to lock).
+# Still only ~0.2 of the Hill radius (~0.19 AU), so the pair stays bound.
+# Mutual period ~4.6 yr. Roche is ~0.0001 AU, so no disruption.
+A_MARS_AROUND_enyo = 0.04
 E_MARS_AROUND_enyo = 0.03
 
 # Representative inner-belt bodies (Mercury slot, ~0.3–0.5 AU).
