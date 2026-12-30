@@ -48,7 +48,16 @@ python sweep_enyo_mars.py 2000      # longer per case
 python sweep_enyo_mars.py 500 0.005 0.05   # years, a_min, a_max
 ```
 
-It varies the mutual separation and eccentricity and prints whether Mars stays bound and how much Enyo’s orbit drifts. Hill radius of Enyo at ~19 AU is ~0.27 AU, so separations much larger than ~0.05–0.1 AU start to feel the Sun and the other giants.
+## Recommended stable binary (for the game)
+
+Current defaults in `hypersteel_sim.py`:
+
+- Mutual separation: **0.015 AU** (~2.2 million km)
+- Mutual eccentricity: **0.03**
+- Mutual period: **~1.1 years**
+
+This is ~0.08 of the pair’s Hill radius at 19 AU (~0.19 AU). Close enough that weather on Enyo is jumpy and Mars feels tidal heat; far enough that the pair stays bound for tens of thousands of years under Jupiter/Saturn/Neptune. Use `sweep_enyo_mars.py` if you want to probe the edges.
+
 
 
 ## Make a GIF (optional)
