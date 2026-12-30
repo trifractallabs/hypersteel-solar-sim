@@ -21,7 +21,18 @@ python hypersteel_sim.py 1000     # shorter run
 
 Output lands in `output/elements.npz` (time series of a, e, i, Ω, ω, f for the tracked bodies).
 
-A short stability summary is printed at the end.
+## Make a GIF
+
+After the simulation finishes:
+
+```bash
+python make_gif.py
+# or
+python make_gif.py output/elements.npz output/hypersteel.gif
+```
+
+This produces `output/hypersteel.gif` — a top-down view of the orbits with short trails. Mars is offset by Athena’s position so the binary pair is visible. Adjust `xlim`/`ylim` or `trail` length inside `make_gif.py` if you want a tighter zoom on the inner system or the Athena–Mars pair.
+
 
 ## Notes
 

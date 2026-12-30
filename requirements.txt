@@ -1,2 +1,5 @@
 rebound>=3.0
 numpy
+matplotlib
+pillow
+
