@@ -28,7 +28,7 @@ from sweep_enyo_mars import build_with_binary
 
 
 def measure(sim, years, sample_every=100.0):
-    """Track a and e over time. Separate bounded oscillation from secular drift."""
+    """Track a and e. Judge stability from the actual run, not a Gyr extrapolation."""
     times = []
     a_enyo = []
     e_enyo = []
@@ -63,37 +63,39 @@ def measure(sim, years, sample_every=100.0):
     a_mars = np.array(a_mars)
     e_mars = np.array(e_mars)
 
-    def stats(arr):
-        # linear trend (fraction per year) + peak-to-peak oscillation
-        coef = np.polyfit(times, arr, 1)
-        trend_per_yr = coef[0] / np.mean(arr)
+    def window_stats(arr):
+        # Net change over the actual integration, plus peak-to-peak
+        net = (arr[-1] - arr[0]) / np.mean(arr)
         p2p = (arr.max() - arr.min()) / np.mean(arr)
-        return trend_per_yr, p2p, arr.max(), arr.min()
+        return net, p2p
 
-    tr_ae, p2p_ae, _, _ = stats(a_enyo)
-    tr_am, p2p_am, _, _ = stats(a_mars)
+    net_ae, p2p_ae = window_stats(a_enyo)
+    net_am, p2p_am = window_stats(a_mars)
 
     return {
-        "trend_a_enyo": tr_ae,
+        "net_a_enyo": net_ae,
         "p2p_a_enyo": p2p_ae,
-        "max_e_enyo": e_enyo.max(),
-        "trend_a_mars": tr_am,
+        "max_e_enyo": float(e_enyo.max()),
+        "net_a_mars": net_am,
         "p2p_a_mars": p2p_am,
-        "max_e_mars": e_mars.max(),
+        "max_e_mars": float(e_mars.max()),
+        "years": years,
     }
 
 
 def verdict(res):
     if res is None:
         return "UNSTABLE (lost or unbound)"
-    # Drift threshold: |trend| * 1e9 yr < 10%  →  not secularly growing on Gyr scales
-    # Oscillation threshold: peak-to-peak < 10% is normal for an outer planet
-    enyo_ok = abs(res["trend_a_enyo"]) * 1e9 < 0.1 and res["p2p_a_enyo"] < 0.10
-    mars_ok = abs(res["trend_a_mars"]) * 1e9 < 0.1 and res["p2p_a_mars"] < 0.05 and res["max_e_mars"] < 0.2
+    # Over the actual window: net change should be small vs the oscillation,
+    # and the oscillation itself should be bounded (not growing).
+    # 50 kyr is shorter than outer-planet secular periods, so a small net
+    # change + modest p2p means the motion is still on a long cycle.
+    enyo_ok = abs(res["net_a_enyo"]) < 0.01 and res["p2p_a_enyo"] < 0.10
+    mars_ok = abs(res["net_a_mars"]) < 0.005 and res["p2p_a_mars"] < 0.02 and res["max_e_mars"] < 0.2
     if enyo_ok and mars_ok:
-        return "STABLE (bounded oscillation, no Gyr drift)"
-    if abs(res["trend_a_enyo"]) * 1e9 < 0.5 and abs(res["trend_a_mars"]) * 1e9 < 0.5:
-        return "MARGINAL (slow drift or large wobble)"
+        return "STABLE (bounded over the run; secular cycle not yet resolved)"
+    if abs(res["net_a_enyo"]) < 0.03 and abs(res["net_a_mars"]) < 0.02:
+        return "MARGINAL"
     return "UNSTABLE"
 
 
