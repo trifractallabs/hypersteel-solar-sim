@@ -117,12 +117,13 @@ def main(years=50000.0, a_mars=None, e_mars=None):
         print("Result: UNSTABLE (particle lost or unbound)")
         return
 
-    print(f"Enyo (Sun):  trend = {res['trend_a_enyo']*1e9:+.2f}%/Gyr   p2p = {res['p2p_a_enyo']*100:.2f}%   max e = {res['max_e_enyo']:.4f}")
-    print(f"Mars (Enyo): trend = {res['trend_a_mars']*1e9:+.2f}%/Gyr   p2p = {res['p2p_a_mars']*100:.2f}%   max e = {res['max_e_mars']:.4f}")
+    print(f"Enyo (Sun):  net Δa/a = {res['net_a_enyo']*100:+.3f}%   p2p = {res['p2p_a_enyo']*100:.2f}%   max e = {res['max_e_enyo']:.4f}")
+    print(f"Mars (Enyo): net Δa/a = {res['net_a_mars']*100:+.3f}%   p2p = {res['p2p_a_mars']*100:.2f}%   max e = {res['max_e_mars']:.4f}")
     print(f"Verdict: {verdict(res)}")
     print("-" * 60)
-    print("STABLE = no secular drift on Gyr scales + bounded oscillation.")
-    print("A few percent peak-to-peak on Enyo is normal (Jupiter/Saturn forcing).")
+    print("Net change is over the actual run (not extrapolated).")
+    print("50 kyr is shorter than outer-planet secular periods;")
+    print("small net + modest p2p means the pair is still on a long cycle.")
 
 
 if __name__ == "__main__":
