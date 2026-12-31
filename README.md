@@ -100,3 +100,20 @@ This produces `output/hypersteel.gif`. The default trail is short; if outer plan
 ## Citation
 
 If you publish results that use this setup, please also cite REBOUND (Rein & Liu 2012, Rein & Spiegel 2015, Rein & Tamayo 2015, etc.).
+
+## Chart
+
+The encyclopedia and the realtime sky live in [`system.json`](system.json). Open it on GitHub, or fetch it:
+
+```
+https://raw.githubusercontent.com/trifractallabs/hypersteel-solar-sim/main/system.json
+```
+
+`clock` is `realtime`. There is no sped-up simulation in this file. Elements are for 2026-12-31 00:00 TDB (JD 2461405.5), ecliptic J2000, astronomical units.
+
+```
+jd = unix_ms/86400000 + 2440587.5
+mean anomaly (deg) = ma + nDay * (jd - epoch.jd)
+```
+
+Enyo uses Uranus’s elements. Mars is the fictional companion at 0.04 AU, not the real Mars orbit. The chart on the site is this same file, drawn at the current time.
