@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "hypersteel-system",
-  "revision": "2026.12.31.1",
+  "revision": "2026.12.31.2",
   "clock": "realtime",
   "epoch": {
     "jd": 2461405.5,
@@ -510,7 +510,7 @@
       },
       "history": {
         "real": "Unchanged from our Jupiter. With Saturn, it drives the slow wobble in Enyo’s year. That wobble has not broken the binary.",
-        "canon": "The great planet. Its pull, with Saturn’s, rocks Enyo’s long year by a few percent. The pair at 19 AU stays bound."
+        "canon": "The great planet. Its pull, with Saturn’s, rocks Enyo’s long year by a few percent. The Twins near 1.5 AU stay bound."
       },
       "brief": {
         "line": {
@@ -682,28 +682,28 @@
     {
       "id": "enyo",
       "name": "Enyo",
-      "a": 19.2,
-      "e": 0.047,
-      "period": 84.01,
+      "a": 1.524,
+      "e": 0.093,
+      "period": 1.881,
       "phase": 1.7,
       "primary": "sun",
       "disc": "#3ecfc4",
       "tag": {
-        "real": "Planet · Uranus slot",
+        "real": "Planet · Mars orbit, binary",
         "canon": "Planet · binary"
       },
       "summary": {
-        "real": "A captured ice-giant core parked on Uranus’s orbit. 0.9 Earth masses, iron-heavy, with Mars as a companion. Our Uranus is not in this system.",
-        "canon": "Outer ice world at 19.2 AU, partner to Mars. Iron-heavy, strongly magnetic, and cold except where the old capture heat still leaks."
+        "real": "A rocky, light-metal-rich silicate planet from near the frost line (~2.7 AU), captured with Mars onto Mars’s orbit. 0.9 Earth masses. Our Uranus is not in this system.",
+        "canon": "Rocky world at 1.52 AU, partner to Mars. Iron-heavy, strongly magnetic, and cold except where the old capture heat still leaks."
       },
       "history": {
-        "real": "Not Uranus. A stripped ice-giant core was captured onto that orbit and is still cooling. Mars came with it. Mars’s old moons struck both surfaces, and that heat is part of why anything lives here. People have kept a presence for more than thirty years. The two worlds are not locked.",
+        "real": "Not Uranus. A rocky, light-metal-rich silicate planet from near the frost line (~2.7 AU) was captured with Mars onto Mars’s orbit, about 3.9 billion years ago. Mars’s old moons struck both surfaces, and that heat is part of why anything lives here. People have kept a presence for more than thirty years. Mars is locked to Enyo; Enyo spins freely.",
         "canon": "Captured while it was still hot. The high mountains slumped into the blob continents. Mars’s moons struck, and the spray seeded the chemistry that became the purple seas and the fungus-plants. No native people. Offworlders have lived on the warm belt for more than thirty years. Mars is the companion, and neither face is locked."
       },
       "brief": {
         "line": {
-          "real": "A captured iron core on Uranus’s orbit, with Mars beside it.",
-          "canon": "A cold iron world at 19 AU, with Mars for a companion."
+          "real": "A rocky planet captured with Mars onto Mars’s orbit.",
+          "canon": "A rocky world at 1.52 AU, with Mars for a companion."
         },
         "factionsLine": "No native state. The warm-belt towns hire mercs.",
         "environment": {
@@ -742,8 +742,8 @@
       },
       "sheet": {
         "real": {
-          "desc": "Not Uranus. A stripped ice-giant core on that orbit, reheated by capture and still cooling. Mars was captured with it.",
-          "orbit": "19.2 AU around the Sun. Mars orbits Enyo, not the Sun.",
+          "desc": "Not Uranus. A rocky, light-metal-rich silicate planet from near the frost line (~2.7 AU), captured with Mars onto Mars’s orbit.",
+          "orbit": "The Twins’ barycenter follows Mars’s old orbit, 1.52 AU around the Sun. Mars orbits Enyo, not the Sun.",
           "mass": "0.9 Earth.",
           "radius": "About 5,680 km.",
           "air": "1.4 atm. About 58% nitrogen, 25% oxygen, 9.5% hydrogen–helium held high, 4% methane partly segregated under that, 2% nobles, 1% carbon dioxide, trace water. Sky is deep cyan. Red light is suppressed harder than on Earth. Our air has none of this methane column.",
@@ -751,14 +751,14 @@
           "biomes": "Equatorial cold-wet belt, purple seas, fungus-plant stands, frozen wastes off the equator. Native animals are dog-sized armored gliders. No sapient native life.",
           "pop": "Occupied for 30+ years. No native sapients. No census.",
           "facilities": "Surface habitation. No named capital on this chart. Rockets treat the methane interface as a burn layer.",
-          "period": "84 yr around the Sun. Mutual period with Mars is 4.6 yr.",
-          "eccen": "0.047 around the Sun.",
-          "satellites": "Mars, 0.04 AU (about 6.0 million km). Not tidally locked. Separation is ~0.2 of the pair’s Hill radius and ~200× outside the Roche limit.",
-          "distance": "19.2 AU"
+          "period": "1.88 yr around the Sun. Mutual period with Mars is 0.337 yr (123 days).",
+          "eccen": "0.093 around the Sun.",
+          "satellites": "Mars, 0.007 AU (about 1.05 million km), on a retrograde orbit around Enyo. Separation is ~0.46 of the pair’s Hill radius.",
+          "distance": "1.52 AU"
         },
         "canon": {
-          "desc": "Captured core of an ice giant, still warm in the deep interior, with a magnetic field about 4.8 times Terra’s. Mars is its companion.",
-          "orbit": "19.2 AU around the Sun.",
+          "desc": "Rocky, light-metal-rich silicate planet from near the frost line (~2.7 AU), with a magnetic field about 4.8 times Terra’s. Mars is its companion.",
+          "orbit": "The Twins’ barycenter follows Mars’s old orbit, 1.52 AU around the Sun.",
           "mass": "0.9 Earth.",
           "radius": "About 5,680 km.",
           "air": "1.4 atm. Lower air is nitrogen with about 25% oxygen. Methane sits near 4% and condenses in a cold band so it does not charge the weather layer. Hydrogen and helium float above that. About 1% carbon dioxide, nobles, and a little water. The sky is deep cyan to blue-green. The Sun looks pale and slightly green when it is low.",
@@ -766,19 +766,19 @@
           "biomes": "Equatorial cold coast and purple sea, fungus-plant canopy, frozen highlands, ice past the warm belt. Dog-sized plated gliders. No sapient life.",
           "pop": "People have lived here more than thirty years. Natives are not people. No census.",
           "facilities": "Habitation on the warm belt. Minor next to Terra’s cities. Entry across the methane band is a short fireball, then clear air.",
-          "period": "84 yr around the Sun. 4.6 yr around the Mars barycenter.",
-          "eccen": "0.047",
-          "satellites": "Mars at 0.04 AU. Neither body is locked. From the ground Mars is 3.9 arcminutes across.",
-          "distance": "19.2 AU"
+          "period": "1.88 yr around the Sun. Mutual period with Mars is 0.337 yr (123 days).",
+          "eccen": "0.093 around the Sun.",
+          "satellites": "Mars at 0.007 AU, retrograde. Mars is locked to Enyo; Enyo spins freely. From Enyo, Mars is about 22 arcminutes across.",
+          "distance": "1.52 AU"
         }
       }
     },
     {
       "id": "mars",
       "name": "Mars",
-      "a": 0.04,
-      "e": 0.03,
-      "period": 4.6,
+      "a": 0.007,
+      "e": 0.02,
+      "period": 0.3367,
       "phase": 0.6,
       "primary": "enyo",
       "disc": "#d06a45",
@@ -787,17 +787,17 @@
         "canon": "Planet · with Enyo"
       },
       "summary": {
-        "real": "Not at 1.5 AU. It orbits Enyo at 0.04 AU. Phobos and Deimos already hit and are gone. Our Mars still has both moons.",
-        "canon": "Enyo’s partner. A small rust world on a 4.6 year loop, eight times a Terra–Luna distance out."
+        "real": "Still near 1.5 AU, but it orbits Enyo at 0.007 AU, retrograde. Phobos and Deimos already hit and are gone. Our Mars still has both moons.",
+        "canon": "Enyo’s partner. A small rust world on a 123 day retrograde loop, about 2.7 Terra–Luna distances out."
       },
       "history": {
-        "real": "It does not orbit at 1.5 AU. It was captured with Enyo. Phobos and Deimos are already in the ground; our Mars still has both. A little of Enyo’s air stuck. The domes are real, and they are not a preferred posting.",
+        "real": "It stays near 1.5 AU, captured with Enyo. It is tidally locked to Enyo. Phobos and Deimos are already in the ground; our Mars still has both. A little of Enyo’s air stuck. The domes are real, and they are not a preferred posting.",
         "canon": "The smaller half of the binary. Phobos and Deimos are in the crust. A share of Enyo’s atmosphere was caught and is still here, thin and cold. Domes sit on the dust. Most people would rather be on Enyo."
       },
       "brief": {
         "line": {
-          "real": "Our Mars, taken off 1.5 AU and set orbiting Enyo.",
-          "canon": "A rust world on a 4.6 year loop around Enyo."
+          "real": "Our Mars, kept near 1.5 AU and set orbiting Enyo.",
+          "canon": "A rust world on a 123 day retrograde loop around Enyo."
         },
         "factionsLine": "Dome crews and a thin garrison. Nobody wants the posting.",
         "environment": {
@@ -836,8 +836,8 @@
       },
       "sheet": {
         "real": {
-          "desc": "Familiar Mars mass and size, plus a little extra crust, moved from 1.52 AU onto Enyo. The impact spray of its old moons scarred both worlds and helped start Enyo’s chemistry.",
-          "orbit": "0.04 AU around Enyo. Heliocentric distance stays near 19.2 AU.",
+          "desc": "Familiar Mars mass and size, plus a little extra crust, kept near 1.52 AU and paired with Enyo. The impact spray of its old moons scarred both worlds and helped start Enyo’s chemistry.",
+          "orbit": "0.007 AU around Enyo, retrograde. The Twins’ barycenter stays near 1.52 AU.",
           "mass": "About 0.11 Earth.",
           "radius": "3,390 km.",
           "air": "About 73 mbar: 40 mbar carbon dioxide, 15 nitrogen, 8 hydrogen–helium, 10 methane captured from Enyo long ago. Sky is pale butterscotch with a faint cool cast. Thin next to Enyo, thick next to our 6 mbar Mars.",
@@ -845,14 +845,14 @@
           "biomes": "Frozen desert and cave ice. No native biome worth the name.",
           "pop": "Dome crews. Sparse.",
           "facilities": "Some domes. Minor. Not a preferred posting.",
-          "period": "4.6 yr around Enyo. It shares Enyo’s 84 yr trip around the Sun.",
-          "eccen": "0.03 relative to Enyo.",
+          "period": "0.337 yr (123 days) around Enyo, retrograde. It shares the Twins’ 1.88 yr trip around the Sun.",
+          "eccen": "0.02 relative to Enyo.",
           "satellites": "None. Phobos and Deimos struck the surface. Familiar distances were 9,400 km and 23,500 km.",
-          "distance": "19.2 AU, plus or minus the 0.04 AU loop."
+          "distance": "1.52 AU, plus or minus the 0.007 AU loop."
         },
         "canon": {
           "desc": "The smaller half of the binary. Its old moons are already in the crust. Some of Enyo’s air was caught here ages ago.",
-          "orbit": "0.04 AU around Enyo.",
+          "orbit": "0.007 AU around Enyo, retrograde.",
           "mass": "About 0.11 Earth.",
           "radius": "3,390 km.",
           "air": "About 73 mbar. Mostly carbon dioxide, then nitrogen, with hydrogen, helium, and methane taken from Enyo. Sky is pale tan, a little cooler at the horizon than a pure carbon-dioxide haze.",
@@ -860,10 +860,10 @@
           "biomes": "Cold desert. Cave ice. No native cover.",
           "pop": "Whoever is on the domes. Few.",
           "facilities": "Domes. Minor.",
-          "period": "4.6 yr around Enyo.",
-          "eccen": "0.03",
+          "period": "0.337 yr (123 days) around Enyo, retrograde.",
+          "eccen": "0.02",
           "satellites": "None",
-          "distance": "19.2 AU from the Sun, wobbling by 0.04 AU."
+          "distance": "1.52 AU from the Sun, wobbling by 0.007 AU."
         }
       }
     },
@@ -1919,7 +1919,7 @@
         "canon": "The ice dwarf at the edge, locked face to face with Charon."
       },
       "history": {
-        "real": "Same dwarf. Kept because the edge of the chart needed its binary, and because Enyo–Mars is the pair that is not locked.",
+        "real": "Same dwarf. Kept because the edge of the chart needed its binary, and because Mars is locked to Enyo while Enyo spins freely.",
         "canon": "It and Charon face each other and stay that way. The small moons ride outside that pair."
       },
       "brief": {
@@ -2009,16 +2009,16 @@
         "canon": "Moon"
       },
       "summary": {
-        "real": "Our Charon. Tidally locked to Pluto, unlike Enyo and Mars.",
+        "real": "Our Charon. Tidally locked to Pluto, as Mars is to Enyo.",
         "canon": "Pluto’s half-size partner. The two keep the same face toward each other."
       },
       "history": {
         "real": "Same moon. The lock is the contrast the chart is keeping.",
-        "canon": "Locked to Pluto. This is the binary in the system that did lock. Enyo and Mars did not."
+        "canon": "Locked to Pluto. This is the binary in the system that did lock. Mars is locked to Enyo, but Enyo is not locked to Mars."
       },
       "brief": {
         "line": {
-          "real": "Our Charon. Tidally locked to Pluto, unlike Enyo and Mars.",
+          "real": "Our Charon. Tidally locked to Pluto, as Mars is to Enyo.",
           "canon": "Pluto’s half-size partner. The two keep the same face toward each other."
         },
         "factionsLine": "Empty.",
@@ -2058,7 +2058,7 @@
       },
       "sheet": {
         "real": {
-          "desc": "Our Charon. Tidally locked to Pluto, unlike Enyo and Mars.",
+          "desc": "Our Charon. Tidally locked to Pluto, as Mars is to Enyo.",
           "orbit": "0.000131 AU around Pluto.",
           "mass": "2.5×10⁻⁴ Earth",
           "radius": "606 km",
@@ -2530,14 +2530,14 @@
     {
       "id": "enyo",
       "primary": "sun",
-      "source": "horizons-uranus",
-      "a": 19.25694686,
-      "e": 0.04775423,
-      "i": 0.7735628,
-      "node": 74.0050865,
-      "peri": 92.88075366,
-      "ma": 262.17748971,
-      "nDay": 0.01166359
+      "source": "horizons-mars",
+      "a": 1.523801315648906,
+      "e": 0.09337515970022572,
+      "i": 1.847407344695389,
+      "node": 49.47822655239012,
+      "peri": 286.6931001251137,
+      "ma": 146.5072016289222,
+      "nDay": 0.5239762804933176
     },
     {
       "id": "neptune",
@@ -2567,13 +2567,13 @@
       "id": "mars",
       "primary": "enyo",
       "source": "fiction",
-      "a": 0.04,
-      "e": 0.03,
-      "i": 0,
-      "node": 0,
+      "a": 0.007,
+      "e": 0.02,
+      "i": 178.1525926553046,
+      "node": 229.4782265523901,
       "peri": 0,
       "ma": 34.37746771,
-      "nDay": 0.21440816
+      "nDay": 2.92722845
     },
     {
       "id": "luna",

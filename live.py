@@ -14,7 +14,9 @@ Keyboard controls in the browser (press h for the full list):
     q       quit the integration
 
 Usage:
-    python live.py                  # runs until you Ctrl-C
+    python live.py                  # runs until you Ctrl-C (default config: retrograde)
+    python live.py --config prograde
+    python live.py --config legacy
     python live.py 1000             # integrates 1000 years then stops
     python live.py --slow           # slower playback (usleep)
 """
@@ -23,7 +25,8 @@ import sys
 import rebound
 import numpy as np
 
-from hypersteel_sim import build_sim, DT, INTEGRATOR
+import hypersteel_sim as hs
+from hypersteel_sim import build_sim
 
 # Visual radii (AU) so bodies are easier to distinguish in the web view.
 # These are display-only; they do not affect gravity.
@@ -65,7 +68,8 @@ def main(years=None, slow=False):
     print("  r      reset camera")
     print("  h      full help")
     print("  q      quit")
-    print(f"\nIntegrator: {INTEGRATOR}, dt={DT} yr, N={sim.N}")
+    print(f"\nConfig: {hs.CONFIG_NAME} — {hs.CONFIG['description']}")
+    print(f"Integrator: {hs.INTEGRATOR}, dt={hs.DT} yr, N={sim.N}")
     if years is None:
         print("Integrating forever. Ctrl-C here (or q in the browser) to stop.")
     else:
@@ -94,7 +98,7 @@ def main(years=None, slow=False):
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
+    args = hs.configure_from_argv()
     slow = "--slow" in args
     args = [a for a in args if a != "--slow"]
     yrs = float(args[0]) if args else None

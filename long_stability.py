@@ -1,133 +1,155 @@
 #!/usr/bin/env python3
 """
-Long-term stability proxy for the Enyo–Mars binary.
+Long-term stability check for the Enyo–Mars binary (the Twins).
 
-Integrates for a user-specified time (default 50 000 yr) and reports
-the maximum fractional drift in semi-major axis and the peak eccentricity
-for Enyo (around the Sun) and Mars (around Enyo).
-
-Rule of thumb used here:
-  max |Δa|/a < 1%  and  max e < 0.1   →  "stable on Gyr scales"
-  (low divergence over 50 kyr is treated as permanent for game purposes)
+Integrates for a user-specified time (default 50 000 yr) and reports whether
+Mars stays bound to Enyo, the net drift in Mars's semi-major axis around Enyo,
+the peak eccentricity, the binary period, and the drift of the Twins'
+barycenter around the Sun.
 
 Usage:
-    python long_stability.py              # 50 000 yr, current defaults
-    python long_stability.py 10000        # shorter
-    python long_stability.py 50000 0.02 0.05   # years, a_mars, e_mars
+    python long_stability.py                          # 50 000 yr, default config (retrograde)
+    python long_stability.py --config prograde        # the prograde Twins
+    python long_stability.py --config legacy 10000    # old Uranus-slot setup
+    python long_stability.py 50000 0.006 0.02         # years, a_binary, e_binary
+    python long_stability.py 100000 --integrator ias15
 """
 
 import sys
+import time
 import numpy as np
-import rebound
 
-from hypersteel_sim import (
-    build_sim, A_enyo, DT, INTEGRATOR,
-    A_MARS_AROUND_enyo, E_MARS_AROUND_enyo,
-)
-from sweep_enyo_mars import build_with_binary
+import hypersteel_sim as hs
+from hypersteel_sim import build_sim
 
 
-def measure(sim, years, sample_every=100.0):
-    """Track a and e. Judge stability from the actual run, not a Gyr extrapolation."""
-    times = []
-    a_enyo = []
-    e_enyo = []
-    a_mars = []
-    e_mars = []
+def measure(sim, years, sample_every):
+    """Track the binary and the barycenter. Returns None if the pair breaks up."""
+    times, a_b, e_b, i_b = [], [], [], []
+    a_bc, e_bc = [], []
+    sun = sim.particles["Sun"]
+    enyo = sim.particles["enyo"]
+    mars = sim.particles["Mars"]
 
-    t = 0.0
-    while t < years:
-        t = min(t + sample_every, years)
-        sim.integrate(t, exact_finish_time=0)
+    n = int(np.ceil(years / sample_every))
+    for k in range(n + 1):
+        t = min(k * sample_every, years)
+        try:
+            sim.integrate(t, exact_finish_time=1)
+        except Exception:
+            return None
+        try:
+            om = mars.orbit(primary=enyo)
+        except Exception:
+            return None
+        if not np.isfinite(om.a) or om.a <= 0 or om.e >= 1:
+            return {"unbound_at": sim.t}
+        ob = hs.twins_barycenter_orbit(sim)
         times.append(sim.t)
-
-        try:
-            oe = sim.particles["enyo"].orbit(primary=sim.particles["Sun"])
-            a_enyo.append(oe.a)
-            e_enyo.append(oe.e)
-        except Exception:
-            return None
-
-        try:
-            om = sim.particles["Mars"].orbit(primary=sim.particles["enyo"])
-            if om.a <= 0 or om.e >= 1:
-                return None
-            a_mars.append(om.a)
-            e_mars.append(om.e)
-        except Exception:
-            return None
+        a_b.append(om.a); e_b.append(om.e); i_b.append(np.degrees(om.inc))
+        a_bc.append(ob.a); e_bc.append(ob.e)
 
     times = np.array(times)
-    a_enyo = np.array(a_enyo)
-    e_enyo = np.array(e_enyo)
-    a_mars = np.array(a_mars)
-    e_mars = np.array(e_mars)
+    a_b = np.array(a_b); e_b = np.array(e_b); i_b = np.array(i_b)
+    a_bc = np.array(a_bc); e_bc = np.array(e_bc)
 
-    def window_stats(arr):
-        # Net change over the actual integration, plus peak-to-peak
-        net = (arr[-1] - arr[0]) / np.mean(arr)
-        p2p = (arr.max() - arr.min()) / np.mean(arr)
-        return net, p2p
-
-    net_ae, p2p_ae = window_stats(a_enyo)
-    net_am, p2p_am = window_stats(a_mars)
+    # Net drift: compare the mean of the first and last 5% of samples so the
+    # short-period oscillation of the binary does not masquerade as drift.
+    w = max(1, len(times) // 20)
+    a_start = float(a_b[:w].mean())
+    a_end = float(a_b[-w:].mean())
+    bc_start = float(a_bc[:w].mean())
+    bc_end = float(a_bc[-w:].mean())
 
     return {
-        "net_a_enyo": net_ae,
-        "p2p_a_enyo": p2p_ae,
-        "max_e_enyo": float(e_enyo.max()),
-        "net_a_mars": net_am,
-        "p2p_a_mars": p2p_am,
-        "max_e_mars": float(e_mars.max()),
         "years": years,
+        "a_start": a_start,
+        "a_end": a_end,
+        "net_a_mars": (a_end - a_start) / a_start,
+        "a_min": float(a_b.min()),
+        "a_max": float(a_b.max()),
+        "e_start": float(e_b[0]),
+        "max_e_mars": float(e_b.max()),
+        "min_e_mars": float(e_b.min()),
+        "inc_min": float(i_b.min()),
+        "inc_max": float(i_b.max()),
+        "bc_a_start": bc_start,
+        "net_a_bc": (bc_end - bc_start) / bc_start,
+        "bc_p2p": float((a_bc.max() - a_bc.min()) / a_bc.mean()),
+        "max_e_bc": float(e_bc.max()),
+        "series": dict(t=times, a=a_b, e=e_b, inc=i_b, a_bc=a_bc),
     }
 
 
 def verdict(res):
     if res is None:
-        return "UNSTABLE (lost or unbound)"
-    # Over the actual window: net change should be small vs the oscillation,
-    # and the oscillation itself should be bounded (not growing).
-    # 50 kyr is shorter than outer-planet secular periods, so a small net
-    # change + modest p2p means the motion is still on a long cycle.
-    enyo_ok = abs(res["net_a_enyo"]) < 0.01 and res["p2p_a_enyo"] < 0.10
-    mars_ok = abs(res["net_a_mars"]) < 0.005 and res["p2p_a_mars"] < 0.02 and res["max_e_mars"] < 0.2
-    if enyo_ok and mars_ok:
-        return "STABLE (bounded over the run; secular cycle not yet resolved)"
-    if abs(res["net_a_enyo"]) < 0.03 and abs(res["net_a_mars"]) < 0.02:
-        return "MARGINAL"
-    return "UNSTABLE"
+        return "UNSTABLE (integration failed or particle lost)"
+    if "unbound_at" in res:
+        return f"UNSTABLE (Mars unbound from Enyo at t={res['unbound_at']:.1f} yr)"
+    if abs(res["net_a_mars"]) < 0.005 and res["max_e_mars"] < 0.2:
+        return "BOUND (binary stayed bound and bounded over the run)"
+    if abs(res["net_a_mars"]) < 0.02 and res["max_e_mars"] < 0.5:
+        return "BOUND but drifting/excited (marginal)"
+    return "BOUND at the end, but strongly perturbed"
 
 
-def main(years=50000.0, a_mars=None, e_mars=None):
+def main(years=50000.0, a_mars=None, e_mars=None, integrator=None, sample_every=None, save=None):
     if a_mars is None:
-        a_mars = A_MARS_AROUND_enyo
+        a_mars = hs.A_MARS_AROUND_enyo
     if e_mars is None:
-        e_mars = E_MARS_AROUND_enyo
+        e_mars = hs.E_MARS_AROUND_enyo
+    integrator = integrator or hs.INTEGRATOR
+    period = hs.binary_period(a_mars)
+    if sample_every is None:
+        # ~10 samples per binary orbit, capped so long runs stay light
+        sample_every = period / 10.0
+        if years / sample_every > 400000:
+            sample_every = years / 400000
 
-    print(f"Long-term stability proxy  ({years:.0f} yr)")
-    print(f"Enyo–Mars: a={a_mars:.4f} AU  e={e_mars:.3f}")
-    print(f"Integrator: {INTEGRATOR}, dt={DT}")
+    print(f"Long-term stability check  ({years:.0f} yr)")
+    print(f"Config: {hs.CONFIG_NAME} — {hs.CONFIG['description']}")
+    print(f"Enyo–Mars: a={a_mars:.4f} AU  e={e_mars:.3f}  retrograde={hs.CONFIG['retrograde']}")
+    dt_txt = "adaptive" if integrator == "ias15" else f"dt={hs.DT}"
+    print(f"Integrator: {integrator}, {dt_txt}; binary period {period:.4f} yr ({period*365.25:.1f} d)")
     print("-" * 60)
 
-    sim = build_with_binary(a_mars, e_mars)
-    res = measure(sim, years)
+    sim = build_sim(a_binary=a_mars, e_binary=e_mars, integrator=integrator)
+    t0 = time.time()
+    res = measure(sim, years, sample_every)
+    wall = time.time() - t0
 
-    if res is None:
-        print("Result: UNSTABLE (particle lost or unbound)")
-        return
-
-    print(f"Enyo (Sun):  net Δa/a = {res['net_a_enyo']*100:+.3f}%   p2p = {res['p2p_a_enyo']*100:.2f}%   max e = {res['max_e_enyo']:.4f}")
-    print(f"Mars (Enyo): net Δa/a = {res['net_a_mars']*100:+.3f}%   p2p = {res['p2p_a_mars']*100:.2f}%   max e = {res['max_e_mars']:.4f}")
+    print(f"Binary period: {period:.4f} yr = {period*365.25:.2f} days")
+    if res is None or "unbound_at" in res:
+        print(f"Result: {verdict(res)}")
+        print(f"Wall time: {wall:.1f} s")
+        return res
+    print(f"Mars around Enyo: a {res['a_start']:.6f} → {res['a_end']:.6f} AU   "
+          f"net Δa/a = {res['net_a_mars']*100:+.4f}%   range {res['a_min']:.6f}–{res['a_max']:.6f}")
+    print(f"Mars around Enyo: e start {res['e_start']:.4f}   min e {res['min_e_mars']:.4f}   peak e {res['max_e_mars']:.4f}")
+    print(f"Mars around Enyo: inclination range {res['inc_min']:.3f}–{res['inc_max']:.3f} deg")
+    print(f"Twins barycenter (Sun): a = {res['bc_a_start']:.5f} AU   net Δa/a = {res['net_a_bc']*100:+.4f}%   "
+          f"p2p = {res['bc_p2p']*100:.3f}%   max e = {res['max_e_bc']:.4f}")
     print(f"Verdict: {verdict(res)}")
-    print("-" * 60)
-    print("Net change is over the actual run (not extrapolated).")
-    print("50 kyr is shorter than outer-planet secular periods;")
-    print("small net + modest p2p means the pair is still on a long cycle.")
+    print(f"Wall time: {wall:.1f} s")
+    if save:
+        np.savez(save, **res["series"])
+        print(f"Series saved to {save}")
+    return res
 
 
 if __name__ == "__main__":
-    years = float(sys.argv[1]) if len(sys.argv) > 1 else 50000.0
-    a = float(sys.argv[2]) if len(sys.argv) > 2 else None
-    e = float(sys.argv[3]) if len(sys.argv) > 3 else None
-    main(years=years, a_mars=a, e_mars=e)
+    args = hs.configure_from_argv()
+    integrator = None
+    save = None
+    pos = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--integrator":
+            integrator = args[i + 1]; i += 2; continue
+        if args[i] == "--save":
+            save = args[i + 1]; i += 2; continue
+        pos.append(args[i]); i += 1
+    years = float(pos[0]) if len(pos) > 0 else 50000.0
+    a = float(pos[1]) if len(pos) > 1 else None
+    e = float(pos[2]) if len(pos) > 2 else None
+    main(years=years, a_mars=a, e_mars=e, integrator=integrator, save=save)
