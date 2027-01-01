@@ -5,10 +5,13 @@ of the planetary orbits.
 
 Usage:
     python make_gif.py                  # uses output/elements.npz → output/hypersteel.gif
+    python make_gif.py --config prograde   # labels the GIF; the data comes from the npz
     python make_gif.py path/to/elements.npz path/to/out.gif
 """
 
 import sys
+
+import hypersteel_sim as hs
 import os
 import numpy as np
 import matplotlib.pyplot as plt
@@ -28,15 +31,18 @@ BODIES = [
     ("Ceres",       "sienna", 0.25),
 ]
 
-def elements_to_xy(a, e, omega, f):
-    """Simple 2D projection from Keplerian elements (ignore inclination for the GIF).
+def elements_to_xy(a, e, inc, Omega, omega, f):
+    """Project Keplerian elements onto the reference xy plane.
     Returns x, y in AU relative to the primary (Sun for most, enyo for Mars).
+    Inclination and node are included so a retrograde Mars (i ~ 180 deg)
+    is drawn going the other way around Enyo.
     """
-    # True anomaly f, argument of periapsis omega
     r = a * (1 - e**2) / (1 + e * np.cos(f))
-    theta = omega + f
-    x = r * np.cos(theta)
-    y = r * np.sin(theta)
+    u = omega + f
+    cO, sO = np.cos(Omega), np.sin(Omega)
+    ci = np.cos(inc)
+    x = r * (np.cos(u) * cO - np.sin(u) * ci * sO)
+    y = r * (np.cos(u) * sO + np.sin(u) * ci * cO)
     return x, y
 
 
@@ -59,12 +65,12 @@ def load_and_prepare(npz_path):
                 xs.append(np.nan)
                 ys.append(np.nan)
                 continue
-            x, y = elements_to_xy(a, e, om, f)
+            x, y = elements_to_xy(a, e, inc, Om, om, f)
             # If this is Mars, offset by enyo's position
             if name == "Mars" and "enyo" in data:
                 aA, eA, _, _, omA, fA = data["enyo"][i]
                 if not np.isnan(aA):
-                    xA, yA = elements_to_xy(aA, eA, omA, fA)
+                    xA, yA = elements_to_xy(aA, eA, data["enyo"][i][2], data["enyo"][i][3], omA, fA)
                     x += xA
                     y += yA
             xs.append(x)
@@ -75,7 +81,7 @@ def load_and_prepare(npz_path):
 
 
 def make_gif(npz_path="output/elements.npz", out_path="output/hypersteel.gif",
-             fps=15, xlim=None, ylim=None, trail=50):
+             fps=15, xlim=None, ylim=None, trail=50, label=None):
     if not os.path.exists(npz_path):
         print(f"Missing {npz_path}. Run the simulation first.")
         sys.exit(1)
@@ -120,7 +126,8 @@ def make_gif(npz_path="output/elements.npz", out_path="output/hypersteel.gif",
 
     def update(frame):
         t = times[frame]
-        title.set_text(f"Hypersteel  t = {t:.0f} yr")
+        tag = f"  [{label}]" if label else ""
+        title.set_text(f"Hypersteel{tag}  t = {t:.1f} yr")
         for name, color, size in BODIES:
             if name not in pos:
                 continue
@@ -141,6 +148,12 @@ def make_gif(npz_path="output/elements.npz", out_path="output/hypersteel.gif",
 
 
 if __name__ == "__main__":
-    npz = sys.argv[1] if len(sys.argv) > 1 else "output/elements.npz"
-    gif = sys.argv[2] if len(sys.argv) > 2 else "output/hypersteel.gif"
-    make_gif(npz, gif)
+    args = hs.configure_from_argv()
+    npz = args[0] if len(args) > 0 else "output/elements.npz"
+    gif = args[1] if len(args) > 1 else "output/hypersteel.gif"
+    label = None
+    if os.path.exists(npz):
+        d = np.load(npz)
+        if "config" in d:
+            label = str(d["config"])
+    make_gif(npz, gif, label=label)
